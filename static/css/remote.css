@@ -58,6 +58,25 @@ html, body {
   font-size: 15px;
 }
 
+.tv-controls { width: min(100% - 32px, 230px); padding-bottom: 24px; }
+#volume-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+#input-toggle { margin-top: 8px; }
+#input-toggle { width: 100%; }
+#input-options:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.tv-controls .wide { padding-inline: 8px; }
+.tv-controls .wide:disabled { opacity: 0.55; }
+.tv-controls .status-line:empty { margin: 0; }
+.tv-controls .status-line:not(:empty) { margin-top: 8px; text-align: center; }
+
 /* ---- v2: tabs + meal planner ---- */
 body { justify-content: flex-start; padding-top: 100px; }
 

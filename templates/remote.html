@@ -27,6 +27,22 @@
       <button data-key="back" class="wide">Back</button>
       <button data-key="settings" class="wide">Settings</button>
     </div>
+    <div class="tv-controls">
+      <div id="volume-controls" role="group" aria-label="TV volume">
+        <button type="button" class="wide" data-volume="VOLUMEDOWN" aria-label="Volume down">VOL &minus;</button>
+        <button type="button" class="wide" data-volume="MUTE" aria-label="Toggle mute">Mute</button>
+        <button type="button" class="wide" data-volume="VOLUMEUP" aria-label="Volume up">VOL +</button>
+      </div>
+      <p id="volume-status" class="status-line" role="status"></p>
+      <button type="button" id="input-toggle" class="wide" aria-expanded="false" aria-controls="input-options">INPUT</button>
+      <div id="input-options" role="group" aria-label="Select TV input" hidden>
+        <button type="button" class="wide" data-source="PC">PC</button>
+        <button type="button" class="wide" data-source="HDMI 2">HDMI 2</button>
+        <button type="button" class="wide" data-source="HDMI 3">HDMI 3</button>
+        <button type="button" class="wide" data-source="Live TV">Live TV</button>
+      </div>
+      <p id="input-status" class="status-line" role="status"></p>
+    </div>
   </section>
 
   <section id="pane-meals" class="pane hidden">

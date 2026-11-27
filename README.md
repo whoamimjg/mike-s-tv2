@@ -93,6 +93,24 @@ could require a small update here.
 - **USB remote:** any "air-mouse" style remote whose arrow keys / Enter / Esc
   work needs no setup at all.
 
+### TV input and volume setup
+
+The phone remote’s **INPUT** button selects **PC**, **HDMI 2**, **HDMI 3**, or
+**Live TV** on `media_player.living_room_tv_new`. **VOL −**, **Mute**, and
+**VOL +** send LG webOS remote button presses to that same TV. Set these environment
+variables on the Mike TV server before starting it:
+
+- `MIKE_TV_HA_URL` is the Home Assistant base URL, preferably HTTPS, without `/api`.
+- `MIKE_TV_HA_TOKEN` is a Home Assistant long-lived access token with access to the TV entity.
+
+For the bundled systemd service, put the two `NAME=value` entries in a
+root-owned environment file with mode `0600`. Add
+`EnvironmentFile=/path/to/that/file` under `[Service]` in a
+`sudo systemctl edit mike-tv` override, then restart `mike-tv`. Keep the
+environment file outside the repository. The token is used on the server
+for the [Home Assistant REST call](https://contributors.home-assistant.io/core/internals/rest-api/#post-apiservicesdomainservice).
+Keep the remote reachable only from your trusted network.
+
 ## Project layout
 
 ```

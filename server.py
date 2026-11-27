@@ -6,6 +6,7 @@ by a Chromium kiosk over HDMI (see deploy/kiosk/). A phone can also act as a
 remote control over the local network, and an LG remote works through the
 HDMI-CEC bridge (deploy/kiosk/cec-bridge.py).
 """
+import asyncio
 import json
 import os
 import re
@@ -26,6 +27,9 @@ SECRETS_FILE = BASE_DIR / "data" / "secrets.json"
 STATIC_DIR = BASE_DIR / "static"
 TEMPLATES_DIR = BASE_DIR / "templates"
 PORT = 4950
+TV_INPUTS = ("PC", "HDMI 2", "HDMI 3", "Live TV")
+TV_ENTITY = "media_player.living_room_tv_new"
+TV_VOLUME_BUTTONS = ("VOLUMEDOWN", "MUTE", "VOLUMEUP")
 
 # Akron, OH. Change these if you move, or we can make this a Settings field later.
 WEATHER_LAT = 41.0814
@@ -539,6 +543,59 @@ async def handle_post_photos_settings(request):
     return web.json_response({"ok": True})
 
 
+async def handle_select_input(request):
+    if request.content_type != "application/json":
+        return web.json_response({"error": "Expected a JSON request."}, status=415)
+    try:
+        body = await request.json()
+    except ValueError:
+        return web.json_response({"error": "Invalid JSON request."}, status=400)
+    source = body.get("source") if isinstance(body, dict) else None
+    if source not in TV_INPUTS:
+        return web.json_response({"error": "Choose one of the listed TV inputs."}, status=400)
+    return await call_tv_action("media_player/select_source", {"source": source},
+                                "Home Assistant could not select this input.", "input")
+
+
+async def handle_tv_volume(request):
+    if request.content_type != "application/json":
+        return web.json_response({"error": "Expected a JSON request."}, status=415)
+    try:
+        body = await request.json()
+    except ValueError:
+        return web.json_response({"error": "Invalid JSON request."}, status=400)
+    button = body.get("button") if isinstance(body, dict) else None
+    if button not in TV_VOLUME_BUTTONS:
+        return web.json_response({"error": "Choose a volume control."}, status=400)
+    return await call_tv_action("webostv/button", {"button": button},
+                                "Home Assistant could not send the volume command.", "volume")
+
+
+async def call_tv_action(action, data, failure_message, setting):
+    ha_url = os.environ.get("MIKE_TV_HA_URL", "").strip().rstrip("/")
+    ha_token = os.environ.get("MIKE_TV_HA_TOKEN", "").strip()
+    if not ha_url or not ha_token:
+        return web.json_response({"error": "Home Assistant is not configured on the Mike TV server."}, status=503)
+
+    try:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=8)) as session:
+            async with session.post(
+                f"{ha_url}/api/services/{action}",
+                headers={"Authorization": f"Bearer {ha_token}"},
+                json={"entity_id": TV_ENTITY, **data},
+                allow_redirects=False,
+            ) as response:
+                if response.status in (401, 403):
+                    return web.json_response({"error": "Home Assistant denied access. Check the server credentials."}, status=502)
+                if not 200 <= response.status < 300:
+                    return web.json_response({"error": failure_message}, status=502)
+    except asyncio.TimeoutError:
+        return web.json_response({"error": f"Home Assistant timed out. Check the TV {setting} before retrying."}, status=504)
+    except (aiohttp.ClientError, ValueError):
+        return web.json_response({"error": "Could not reach Home Assistant. Check the server connection."}, status=502)
+    return web.json_response({"ok": True})
+
+
 async def handle_ws(request):
     ws = web.WebSocketResponse(heartbeat=25)
     await ws.prepare(request)
@@ -578,6 +635,8 @@ def create_app():
     app = web.Application(middlewares=[no_cache_middleware])
     app.router.add_get("/", handle_index)
     app.router.add_get("/remote", handle_remote)
+    app.router.add_post("/api/tv/input", handle_select_input)
+    app.router.add_post("/api/tv/volume", handle_tv_volume)
     app.router.add_get("/api/config", handle_get_config)
     app.router.add_post("/api/config", handle_post_config)
     app.router.add_get("/api/info", handle_info)

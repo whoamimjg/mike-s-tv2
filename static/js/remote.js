@@ -43,6 +43,59 @@ document.querySelectorAll('[data-key]').forEach(btn => {
   });
 });
 
+const inputToggle = document.getElementById('input-toggle');
+const inputOptions = document.getElementById('input-options');
+const inputStatus = document.getElementById('input-status');
+const inputButtons = inputOptions.querySelectorAll('[data-source]');
+const volumeButtons = document.querySelectorAll('#volume-controls [data-volume]');
+const volumeStatus = document.getElementById('volume-status');
+
+inputToggle.addEventListener('click', () => {
+  inputOptions.hidden = !inputOptions.hidden;
+  inputToggle.setAttribute('aria-expanded', String(!inputOptions.hidden));
+});
+
+inputButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    const source = button.dataset.source;
+    sendTvCommand('/api/tv/input', { source }, inputButtons, inputStatus,
+      `Selecting ${source}…`, `Home Assistant accepted ${source}.`);
+  });
+});
+
+volumeButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    sendTvCommand('/api/tv/volume', { button: button.dataset.volume }, volumeButtons, volumeStatus,
+      'Sending volume command…', 'Volume command sent.');
+  });
+});
+
+async function sendTvCommand(url, body, buttons, status, pendingMessage, successMessage) {
+  buttons.forEach(button => { button.disabled = true; });
+  status.className = 'status-line';
+  status.textContent = pendingMessage;
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) {
+      status.className = 'status-line warn';
+      status.textContent = result.error || 'The TV command failed.';
+      return;
+    }
+    status.className = 'status-line ok';
+    status.textContent = successMessage;
+  } catch {
+    status.className = 'status-line warn';
+    status.textContent = 'Could not get a response from the Mike TV server.';
+  } finally {
+    buttons.forEach(button => { button.disabled = false; });
+  }
+}
+
 function showTab(which) {
   Object.keys(tabs).forEach(k => {
     tabs[k].classList.toggle('active', k === which);
