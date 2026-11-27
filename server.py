@@ -578,7 +578,27 @@ async def handle_tv_power(request):
                                 "Home Assistant could not toggle TV power.", "power state")
 
 
-async def call_tv_action(action, data, failure_message, setting):
+async def handle_open_mike_tv(request):
+    if request.content_type != "application/json":
+        return web.json_response({"error": "Expected a JSON request."}, status=415)
+    streamer = os.environ.get("MIKE_TV_HA_STREAMER_REMOTE", "").strip()
+    if not re.fullmatch(r"remote\.[a-z0-9_]+", streamer):
+        return web.json_response({"error": "Set the Google TV Streamer remote entity on the Mike TV server."}, status=503)
+
+    launch = await call_tv_action(
+        "remote/turn_on", {"activity": "miketv://open"},
+        "Home Assistant could not launch Mike TV on the Streamer.", "screen",
+        entity_id=streamer,
+    )
+    if launch.status != 200:
+        return launch
+    return await call_tv_action(
+        "media_player/select_source", {"source": "HDMI 2"},
+        "Mike TV launch was sent, but Home Assistant could not switch to HDMI 2.", "input",
+    )
+
+
+async def call_tv_action(action, data, failure_message, setting, *, entity_id=TV_ENTITY):
     ha_url = os.environ.get("MIKE_TV_HA_URL", "").strip().rstrip("/")
     ha_token = os.environ.get("MIKE_TV_HA_TOKEN", "").strip()
     if not ha_url or not ha_token:
@@ -589,7 +609,7 @@ async def call_tv_action(action, data, failure_message, setting):
             async with session.post(
                 f"{ha_url}/api/services/{action}",
                 headers={"Authorization": f"Bearer {ha_token}"},
-                json={"entity_id": TV_ENTITY, **data},
+                json={"entity_id": entity_id, **data},
                 allow_redirects=False,
             ) as response:
                 if response.status in (401, 403):
@@ -645,6 +665,7 @@ def create_app():
     app.router.add_post("/api/tv/input", handle_select_input)
     app.router.add_post("/api/tv/volume", handle_tv_volume)
     app.router.add_post("/api/tv/power", handle_tv_power)
+    app.router.add_post("/api/tv/open-mike-tv", handle_open_mike_tv)
     app.router.add_get("/api/config", handle_get_config)
     app.router.add_post("/api/config", handle_post_config)
     app.router.add_get("/api/info", handle_info)

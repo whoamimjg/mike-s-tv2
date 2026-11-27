@@ -114,6 +114,13 @@ environment file outside the repository. The token is used on the server
 for the [Home Assistant REST call](https://contributors.home-assistant.io/core/internals/rest-api/#post-apiservicesdomainservice).
 Keep the remote reachable only from your trusted network.
 
+**Open Mike’s TV** launches the Mike TV Android app on the Google TV Streamer
+and selects HDMI 2 on the LG. Install a Mike TV Android build that handles
+`miketv://open`, then pair the Streamer with Home Assistant’s
+[Android TV Remote integration](https://www.home-assistant.io/integrations/androidtv_remote/).
+Set `MIKE_TV_HA_STREAMER_REMOTE` to the integration’s Streamer `remote.*` entity ID
+in the same environment file and restart Mike TV.
+
 ## Project layout
 
 ```

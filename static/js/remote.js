@@ -51,10 +51,17 @@ const volumeButtons = document.querySelectorAll('#volume-controls [data-volume]'
 const volumeStatus = document.getElementById('volume-status');
 const powerButton = document.getElementById('power-button');
 const powerStatus = document.getElementById('power-status');
+const openMikeTvButton = document.getElementById('open-mike-tv');
+const openMikeTvStatus = document.getElementById('open-mike-tv-status');
 
 powerButton.addEventListener('click', () => {
   sendTvCommand('/api/tv/power', {}, [powerButton], powerStatus,
     'Sending power command…', 'Power command sent.');
+});
+
+openMikeTvButton.addEventListener('click', () => {
+  sendTvCommand('/api/tv/open-mike-tv', {}, [openMikeTvButton], openMikeTvStatus,
+    'Opening Mike TV…', 'Mike TV launch and HDMI 2 commands sent.');
 });
 
 inputToggle.addEventListener('click', () => {
