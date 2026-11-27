@@ -571,6 +571,13 @@ async def handle_tv_volume(request):
                                 "Home Assistant could not send the volume command.", "volume")
 
 
+async def handle_tv_power(request):
+    if request.content_type != "application/json":
+        return web.json_response({"error": "Expected a JSON request."}, status=415)
+    return await call_tv_action("media_player/toggle", {},
+                                "Home Assistant could not toggle TV power.", "power state")
+
+
 async def call_tv_action(action, data, failure_message, setting):
     ha_url = os.environ.get("MIKE_TV_HA_URL", "").strip().rstrip("/")
     ha_token = os.environ.get("MIKE_TV_HA_TOKEN", "").strip()
@@ -637,6 +644,7 @@ def create_app():
     app.router.add_get("/remote", handle_remote)
     app.router.add_post("/api/tv/input", handle_select_input)
     app.router.add_post("/api/tv/volume", handle_tv_volume)
+    app.router.add_post("/api/tv/power", handle_tv_power)
     app.router.add_get("/api/config", handle_get_config)
     app.router.add_post("/api/config", handle_post_config)
     app.router.add_get("/api/info", handle_info)

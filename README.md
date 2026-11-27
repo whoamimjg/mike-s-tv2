@@ -93,11 +93,14 @@ could require a small update here.
 - **USB remote:** any "air-mouse" style remote whose arrow keys / Enter / Esc
   work needs no setup at all.
 
-### TV input and volume setup
+### TV input, volume, and power setup
 
 The phone remote’s **INPUT** button selects **PC**, **HDMI 2**, **HDMI 3**, or
 **Live TV** on `media_player.living_room_tv_new`. **VOL −**, **Mute**, and
-**VOL +** send LG webOS remote button presses to that same TV. Set these environment
+**VOL +** send LG webOS remote button presses to that same TV. **Power** toggles
+the TV through Home Assistant. Powering on requires a configured
+[LG webOS wake automation](https://www.home-assistant.io/integrations/webostv/#turning-on-the-tv-from-home-assistant).
+Set these environment
 variables on the Mike TV server before starting it:
 
 - `MIKE_TV_HA_URL` is the Home Assistant base URL, preferably HTTPS, without `/api`.

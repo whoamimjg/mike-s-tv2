@@ -49,6 +49,13 @@ const inputStatus = document.getElementById('input-status');
 const inputButtons = inputOptions.querySelectorAll('[data-source]');
 const volumeButtons = document.querySelectorAll('#volume-controls [data-volume]');
 const volumeStatus = document.getElementById('volume-status');
+const powerButton = document.getElementById('power-button');
+const powerStatus = document.getElementById('power-status');
+
+powerButton.addEventListener('click', () => {
+  sendTvCommand('/api/tv/power', {}, [powerButton], powerStatus,
+    'Sending power command…', 'Power command sent.');
+});
 
 inputToggle.addEventListener('click', () => {
   inputOptions.hidden = !inputOptions.hidden;

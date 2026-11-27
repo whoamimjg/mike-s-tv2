@@ -59,10 +59,12 @@ html, body {
 }
 
 .tv-controls { width: min(100% - 32px, 230px); padding-bottom: 24px; }
+#power-button { width: 100%; background: #54262d; }
 #volume-controls {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
+  margin-top: 8px;
 }
 #input-toggle { margin-top: 8px; }
 #input-toggle { width: 100%; }
